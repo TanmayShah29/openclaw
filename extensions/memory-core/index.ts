@@ -25,7 +25,7 @@ import { configureMemoryCoreState } from "./src/dreaming-state.js";
 import { buildMemoryFlushPlan } from "./src/flush-plan.js";
 import {
   buildMemoryPromptSection,
-  buildProjectMemoryWriteInstruction,
+  buildMemoryFileInstructions,
   MEMORY_GET_TOOL_CONTRACT,
   MEMORY_SEARCH_TOOL_CONTRACT,
   resolveMemoryToolContext,
@@ -376,13 +376,13 @@ export default definePluginEntry({
       recallToolNames: ["memory_search", "memory_get"],
       deterministicRecallToolName: "memory_search",
       supportsPrivateTranscriptRecall: true,
+      workspacePromptBuilder: buildMemoryFileInstructions,
       promptBuilder: (params) => {
-        const projectInstruction = buildProjectMemoryWriteInstruction(params.projectKey);
         if (
           !params.availableTools.has("memory_search") &&
           !params.availableTools.has("memory_get")
         ) {
-          return projectInstruction;
+          return [];
         }
         const liveConfig = api.runtime.config?.current ? api.runtime.config.current() : api.config;
         const context = resolveMemoryToolContext({
@@ -391,7 +391,7 @@ export default definePluginEntry({
           agentId: params.agentId,
           agentSessionKey: params.agentSessionKey,
         });
-        return [...(context ? buildMemoryPromptSection(params) : []), ...projectInstruction];
+        return context ? buildMemoryPromptSection(params) : [];
       },
       flushPlanResolver: buildMemoryFlushPlan,
       runtime: memoryRuntime,
