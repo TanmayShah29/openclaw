@@ -168,6 +168,7 @@ export type CronRunFinalizationOutcome = CronJobExecutionResult & {
   endedAt: number;
   runReceipt?: CronRunReceiptHandle;
   executionPending?: boolean;
+  terminalOneShot?: boolean;
   activeJobMarker?: { jobRemoved?: true; scheduleMutated?: true; triggerMutated?: true };
   onceIntervalChangeId?: string;
   onceDisarmBlocked?: boolean;

@@ -523,10 +523,12 @@ async function runCronIsolatedAgentTurnInTrace(
                 },
                 beforeSessionDelete: prepared.context.sessionPreparationEffect.release,
               });
+              if (hadPotentialSideEffects) {
+                finalized.hadPotentialSideEffects = true;
+              }
               if (finalized.status === "error") {
                 outcome = "error";
                 outcomeError = finalized.error;
-                finalized.hadPotentialSideEffects = hadPotentialSideEffects;
                 const runError = execution.runResult.meta?.error;
                 finalized.errorClassification = resolveCronAgentErrorClassification(
                   terminalOutcome,
