@@ -743,7 +743,6 @@ export function applyLateCronRunSideEffects(
   if (
     !result.hadPotentialSideEffects ||
     result.status !== "error" ||
-    (result.errorClassification?.kind === "aborted" && !result.interruptedByRestart) ||
     job.state.lastRunAtMs !== result.startedAt
   ) {
     return false;

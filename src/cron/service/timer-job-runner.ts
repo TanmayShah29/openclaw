@@ -494,22 +494,21 @@ async function executeJobCoreWithTimeoutUnfinalized(
     );
     try {
       const first = await Promise.race([runPromise, timeout.promise, operatorCancellation.promise]);
-      if (first === operatorCancellationMarker) {
-        return {
-          ...(await createInterruptionOutcome(
-            "cancelled",
-            watchdog?.activeExecution() ?? untimedExecution,
-          )),
-          executionSettlement,
-        };
-      }
       const result =
-        "status" in first
-          ? first
-          : {
-              ...(await createInterruptionOutcome(first, watchdog?.activeExecution(), watchdog)),
+        first === operatorCancellationMarker
+          ? {
+              ...(await createInterruptionOutcome(
+                "cancelled",
+                watchdog?.activeExecution() ?? untimedExecution,
+              )),
               executionSettlement,
-            };
+            }
+          : "status" in first
+            ? first
+            : {
+                ...(await createInterruptionOutcome(first, watchdog?.activeExecution(), watchdog)),
+                executionSettlement,
+              };
       return result.status === "error" && hadPotentialSideEffects
         ? { ...result, hadPotentialSideEffects: true }
         : result;
