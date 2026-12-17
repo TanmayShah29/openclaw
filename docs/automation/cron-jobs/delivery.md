@@ -273,7 +273,7 @@ For billing failures, chat notices ask the provider account owner to check billi
 
 #### Owner-conversation repair
 
-Repair is on by default for owned automations with inherited failure destinations: the first failure notice of a failure streak goes to the conversation that created the job instead of to chat, so its agent can fix the job before you see an error. If that turn cannot start, or fails before it replies (for example, the conversation's models are out of quota too), the normal alert is sent instead. A job with `failureAlert: false` gets neither.
+Owned automations with inherited failure destinations send the first failure notice to their creating conversation for repair. If repair cannot start or fails before replying, the normal alert is sent. A job with `failureAlert: false` gets neither. If an agent reports possible changes before failing, OpenClaw sends a plain warning instead of starting repair or retrying the occurrence. Check what changed before running it again.
 
 An explicitly selected job-level failure destination bypasses repair: setting `channel`, `to`, or `accountId` in `job.failureAlert` or `job.delivery.failureDestination` sends the alert directly to the resolved failure route, even when the job has an owner conversation. No separate repair opt-out key is needed. Destinations inherited from the primary announce route or global `cron.failureAlert` keep repair-first behavior. Overrides that only tune `after`, `cooldownMs`, or `includeSkipped`, or only select `mode`, do not bypass repair. Explicit destinations still honor alert opt-outs, thresholds, cooldowns, quick-retry holds, and incident deduplication. Terminal one-shot failures still bypass the threshold as described above.
 
