@@ -174,7 +174,9 @@ export async function finalizeCompletedCronRunOutcomes(
                 }),
               canRetry,
             );
-            const current = !state.stopped && state.lifecycleGeneration === lifecycleGeneration;
+            const current =
+              state.handedOver === true ||
+              (!state.stopped && state.lifecycleGeneration === lifecycleGeneration);
             if (current && settledResult.changed) {
               applyCronRuntimeRowsToState(state, settledResult.upsertedJobs, [], {
                 publish: false,

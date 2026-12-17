@@ -747,7 +747,8 @@ export function applyLateCronRunSideEffects(
   }
   const ownsSchedule =
     !result.request?.preserveCadence &&
-    (job.schedule.kind === "at" || isJobEnabled(job)) &&
+    (job.schedule.kind === "at" ||
+      (isJobEnabled(job) && (job.state.scheduleActivatedAtMs ?? 0) <= result.endedAt)) &&
     resolveCronRunScheduleOwnership({
       admittedJob:
         job.schedule.kind === "at" ? { ...result.job, enabled: job.enabled } : result.job,
@@ -786,6 +787,7 @@ export function applyLateCronRunSideEffects(
     alertConfig,
     result,
     completionStatus: result.completionStatus,
+    sideEffectCorrection: true,
     terminalOneShot: result.job.schedule.kind === "at",
     previousAlertNotDelivered: job.state.lastFailureNotificationDeliveryStatus === "not-delivered",
     deferredNotifications,
