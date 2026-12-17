@@ -47,6 +47,7 @@ export function finalizeCronRunsInWorker(
           const outcome: CronRuntimeMutationContracts["cron.finalizeRuns"]["outcome"] = {
             changed: false,
             upsertedJobs: [],
+            ...(policy.receiptOnly ? { settledJobs: [] } : {}),
             removedJobs: [],
             eventPlans: [],
             notifications: [],
@@ -111,6 +112,9 @@ export function finalizeCronRunsInWorker(
               continue;
             }
             if (policy.receiptOnly) {
+              if (storedJob) {
+                outcome.settledJobs?.push(storedJob);
+              }
               if (
                 policy.reconcileSideEffects &&
                 receipt &&
