@@ -9,6 +9,11 @@ import {
   CRON_ADMISSION_DEFERRED_RECEIPT_ERROR,
   isDeferredCronAdmission,
 } from "../service/admission-deferred.js";
+import {
+  finalizeCronFailureNotifications,
+  releaseDeferredCronFailureRepair,
+  resolveFailureAlert,
+} from "../service/failure-alerts.js";
 import { recomputeSingleJobForMaintenance } from "../service/jobs-scheduling.js";
 import { findCronRunRecoveryInDatabase } from "../service/run-history-recovery.js";
 import type { CronJobPolicyContext } from "../service/state.js";
@@ -47,7 +52,6 @@ export function finalizeCronRunsInWorker(
           const outcome: CronRuntimeMutationContracts["cron.finalizeRuns"]["outcome"] = {
             changed: false,
             upsertedJobs: [],
-            ...(policy.receiptOnly ? { settledJobs: [] } : {}),
             removedJobs: [],
             eventPlans: [],
             notifications: [],
@@ -112,15 +116,31 @@ export function finalizeCronRunsInWorker(
               continue;
             }
             if (policy.receiptOnly) {
-              if (storedJob) {
-                outcome.settledJobs?.push(storedJob);
-              }
+              const releasedRepair = Boolean(
+                receipt &&
+                storedJob &&
+                storedJob.state.lastRunAtMs === completed.startedAt &&
+                policy.deferredRepairNotificationId &&
+                releaseDeferredCronFailureRepair(storedJob, policy.deferredRepairNotificationId),
+              );
               if (
                 policy.reconcileSideEffects &&
                 receipt &&
                 storedJob &&
                 applyLateCronRunSideEffects(state, storedJob, completed, outcome.notifications)
               ) {
+                outcome.upsertedJobs.push(storedJob);
+              } else if (releasedRepair && storedJob) {
+                if ((storedJob.state.scheduleActivatedAtMs ?? 0) <= completed.endedAt) {
+                  finalizeCronFailureNotifications(state, {
+                    job: storedJob,
+                    alertConfig: resolveFailureAlert(state, storedJob),
+                    result: completed,
+                    completionStatus: completed.completionStatus,
+                    terminalOneShot: completed.terminalOneShot,
+                    deferredNotifications: outcome.notifications,
+                  });
+                }
                 outcome.upsertedJobs.push(storedJob);
               }
               continue;

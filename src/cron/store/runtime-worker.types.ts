@@ -258,6 +258,7 @@ export type CronRuntimeMutationContracts = {
     snapshot: {
       receiptOnly?: boolean;
       reconcileSideEffects?: boolean;
+      deferredRepairNotificationId?: string;
       userTimezone?: string;
       nowMs: number;
       defaultAgentId?: string;
@@ -267,7 +268,6 @@ export type CronRuntimeMutationContracts = {
     outcome: {
       changed: boolean;
       upsertedJobs: CronJob[];
-      settledJobs?: CronJob[];
       removedJobs: CronJob[];
       eventPlans: CronRunEventPlan[];
       notifications: CronNotificationIntent[];
