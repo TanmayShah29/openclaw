@@ -30,7 +30,7 @@ export type TimedCronRunOutcome = CronJobExecutionResult & {
   activeJobMarker?: CronActiveJobMarker;
   runReceipt?: CronRunReceiptHandle;
   runReceiptContext?: OpenClawStateWorkerContext;
-  executionSettlement?: Promise<unknown>;
+  executionSettlement?: Promise<Pick<CronRunOutcome, "hadPotentialSideEffects"> | void>;
   request?: {
     executionJob: CronJob;
     preserveCadence: boolean;
